@@ -24,6 +24,9 @@ const {
 <html lang={config.locale.lang}>
   <head>
     <BaseHead {articleDate} {description} {ogImage} {title} />
+    <script is:inline>
+      if (localStorage.getItem('theme') === null) localStorage.setItem('theme', 'light')
+    </script>
     <ThemeProvider />
   </head>
 
