@@ -199,7 +199,7 @@ const contacts = [
   :global(.dark) .brand-chatgpt img { color-scheme:dark; }
   .music-credit { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem; padding-top:.8rem; border-top:1px solid hsl(var(--border)); color:hsl(var(--muted-foreground)); font-size:.75rem; }
   .music-credit img { display:block; margin:0; height:30px; width:auto; }
-  .about-tool:hover { background:hsl(var(--muted)); border-color:hsl(var(--primary)/.55); }
+  .about-tool:is(:hover, :focus-visible) { background:var(--primary-wash); border-color:var(--primary-border); color:var(--primary-hover); }
   .about-contacts .about-tool { color:inherit; text-align:start; }
   .about-contacts small { white-space:nowrap; }
   #wechat-trigger { cursor:pointer; }

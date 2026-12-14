@@ -42,12 +42,11 @@ const socialImage = heroImage
     : heroImage.src.src
   : config.socialCard
 const articleDate = updatedDate?.toISOString() ?? publishDate.toISOString()
-const primaryColor = data.heroImage?.color ?? 'hsl(var(--primary) / var(--un-text-opacity))'
 ---
 
 <PageLayout
   meta={{ articleDate, description, ogImage: socialImage, title }}
-  highlightColor={primaryColor}
+  gradientColor={data.heroImage?.color ?? 'var(--top-gradient-color)'}
   back='/blog'
 >
   <ReadingProgress />

@@ -8,16 +8,16 @@ import { integ } from '@/site-config'
 
 interface Props {
   meta: SiteMeta
-  highlightColor?: string
+  gradientColor?: string
   back?: string
   showSidebar?: boolean
 }
 
 const { showSidebar = Astro.slots.has('sidebar') } = Astro.props
-const { meta, highlightColor, back = '/', showSidebar: _showSidebar, ...props } = Astro.props
+const { meta, gradientColor, back = '/', showSidebar: _showSidebar, ...props } = Astro.props
 ---
 
-<PageLayout {meta} {highlightColor} {...props}>
+<PageLayout {meta} {gradientColor} {...props}>
   <Button title='Back' href={back} variant='back' />
   <main class:list={['mt-6', showSidebar ? 'items-start gap-x-10 md:flex' : 'mx-auto max-w-3xl']}>
     {/* Sidebar */}
