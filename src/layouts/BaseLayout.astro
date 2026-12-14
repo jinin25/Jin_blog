@@ -25,7 +25,11 @@ const {
   <head>
     <BaseHead {articleDate} {description} {ogImage} {title} />
     <script is:inline>
-      if (localStorage.getItem('theme') === null) localStorage.setItem('theme', 'light')
+      // Reset preferences saved by the previous default once, before Pure applies the theme.
+      if (localStorage.getItem('jin-theme-default') !== 'light' || localStorage.getItem('theme') === null) {
+        localStorage.setItem('theme', 'light')
+        localStorage.setItem('jin-theme-default', 'light')
+      }
     </script>
     <ThemeProvider />
   </head>
