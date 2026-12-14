@@ -1,0 +1,94 @@
+---
+import { Image } from 'astro:assets'
+
+import { PostPreview } from 'astro-pure/components/pages'
+import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
+import { Button, Icon, Label } from 'astro-pure/user'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import WritingStats from '@/components/home/WritingStats.astro'
+import Section from '@/components/home/Section.astro'
+import config from '@/site-config'
+
+const MAX_POSTS = 5
+const allPosts = await getBlogCollection()
+const allPostsByDate = sortMDByDate(allPosts).slice(0, MAX_POSTS)
+const education = [
+  { school: '香港城市大学', abbreviation: 'CityUHK', program: '计算机科学，交换生', dates: 'Jan 2027 – May 2027' },
+  { school: '西安交通大学', abbreviation: 'XJTU', program: '计算机科学与技术，本科', dates: 'Aug 2024 – Present' }
+]
+
+const imagePath = config.logo.src
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/assets/*.{jpeg,jpg,png,gif,avif,webp}'
+)
+if (!images[imagePath])
+  throw new Error(
+    `"${imagePath}" does not exist in glob: "src/assets/*.{jpeg,jpg,png,gif,avif,webp}"`
+  )
+---
+
+<PageLayout meta={{ title: 'Home' }} highlightColor='hsl(var(--primary))'>
+  <main class='flex w-full flex-col items-center'>
+    <section class='animate mb-10 flex flex-col items-center gap-y-7' id='content-header'>
+      <Image
+        src={images[imagePath]()}
+        alt={config.logo.alt || 'Profile'}
+        class='h-28 w-auto rounded-full border bg-muted object-contain p-3 block'
+        loading='eager'
+        fetchpriority='high'
+      />
+
+      <div class='flex flex-col items-center gap-y-4'>
+        <h1 class='text-3xl font-medium'>{config.author}</h1>
+        <div class='flex flex-wrap justify-center gap-x-7 gap-y-3'>
+          <Label title='China · CS / AI'>
+            <Icon name='location' class='size-5' slot='icon' />
+          </Label>
+          <Label
+            title='GitHub'
+            as='a'
+            href='https://github.com/jinin25'
+            target='_blank'
+          >
+            <Icon name='github' class='size-5' slot='icon' />
+          </Label>
+          <Label title='Email' as='a' href='mailto:wjinin25@gmail.com'>
+            <Icon name='email' class='size-5' slot='icon' />
+          </Label>
+        </div>
+      </div>
+
+    </section>
+
+    <div id='content' class='animate flex flex-col gap-y-10 md:w-4/5 lg:w-5/6'>
+      <Section title='About'>
+        <p class='text-muted-foreground'>我是西安交通大学的一名本科生，目前在从事Agent，MLLM相关研究。</p>
+        <Button title='More about me' class='w-fit self-end' href='/about' variant='ahead' />
+      </Section>
+      <Section title='Education'>
+        <ul class='grid list-none gap-2'>
+          {education.map(({ school, abbreviation, program, dates }) => (
+            <li class='grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 rounded-2xl border bg-card px-3 py-3 sm:px-4'>
+              <div>
+                <h3 class='text-sm font-medium sm:text-base'>{school} <span class='whitespace-nowrap'>({abbreviation})</span></h3>
+                <p class='mt-1 text-xs text-muted-foreground sm:text-sm'>{program}</p>
+              </div>
+              <p class='whitespace-nowrap pt-0.5 text-xs tabular-nums text-muted-foreground'>{dates}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+      <Section title='Stats'><WritingStats posts={allPosts} /></Section>
+      {
+        allPostsByDate.length > 0 && (
+          <Section title='Posts'>
+            <ul class='flex flex-col gap-y-1.5 sm:gap-y-2'>
+              {allPostsByDate.map((post) => <PostPreview {post} />)}
+            </ul>
+            <Button title='More posts' class='w-fit self-end' href='/blog' variant='ahead' />
+          </Section>
+        )
+      }
+    </div>
+  </main>
+</PageLayout>

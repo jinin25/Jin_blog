@@ -1,0 +1,302 @@
+---
+import { existsSync } from 'node:fs'
+import { artists } from '../../data/music'
+const withAssets = artists.map(artist => ({
+  ...artist,
+  tracks: artist.tracks.map(track => ({
+    ...track,
+    source: existsSync('public' + track.audio) ? track.audio : track.preview
+  }))
+}))
+---
+<orbital-vinyl data-artists={JSON.stringify(withAssets)}>
+  <div class='vinyl-stage' data-stage role='group' aria-label='黑胶舞台'>
+    {withAssets.map(({ name, sticker, tracks }, index) => (
+      <button type='button' class='disc' data-disc={index} data-offset={index}
+        style={'--orbit-angle:' + index * 26 + 'deg;--sticker:linear-gradient(135deg,' + sticker.join(',') + ')'}
+        aria-label={index === 0 ? '播放 ' + tracks[0].title : '切换至 ' + name}>
+        <span class='disc-spin' aria-hidden='true'>
+          <span class='disc-cover'>
+            {tracks[0].cover && <img src={tracks[0].cover} alt='' draggable='false' />}
+          </span>
+          <span class='disc-spindle'></span>
+        </span>
+        <span class='disc-sheen' aria-hidden='true'></span>
+        <span class='disc-action' aria-hidden='true'>
+          <svg class='disc-play' viewBox='0 0 24 24'><path d='M8 5 19 12 8 19Z' /></svg>
+          <svg class='disc-pause' viewBox='0 0 24 24'><path d='M8 5h3v14H8zm5 0h3v14h-3z' /></svg>
+        </span>
+      </button>
+    ))}
+  </div>
+  <div class='vinyl-caption'>
+    <strong data-artist-name aria-live='polite'>{withAssets[0].name}</strong>
+    <div class='artist-dots' role='group' aria-label='切换歌手'>
+      {withAssets.map(({ name }, index) => <button type='button' data-artist={index} aria-label={name} aria-pressed={index === 0}></button>)}
+    </div>
+  </div>
+  {withAssets.map(({ name, tracks, isTwice }, index) => (
+    <ol class:list={['vinyl-tracklist', { 'twice-tracks': isTwice }]} data-tracklist={index} hidden={index !== 0} aria-label={name + ' 歌单'}>
+      {tracks.map(({ title, appleMusic }, trackIndex) => (
+        <li class='vinyl-track'>
+          <button type='button' data-track={trackIndex} aria-current={index === 0 && trackIndex === 0 ? 'true' : undefined}>{title}</button>
+          <a href={appleMusic} target='_blank' rel='noopener noreferrer' aria-label={'在 Apple Music 打开 ' + title}>↗</a>
+        </li>
+      ))}
+    </ol>
+  ))}
+  <audio preload='none'></audio>
+  <span class='sr-only' data-vinyl-status role='status'></span>
+</orbital-vinyl>
+<script>
+  import type { Artist } from '../../data/music'
+  type PlayableArtist = Omit<Artist, 'tracks'> & { tracks: Array<Artist['tracks'][number] & { source?: string }> }
+
+  class OrbitalVinyl extends HTMLElement {
+    connectedCallback() {
+      const artists: PlayableArtist[] = JSON.parse(this.dataset.artists ?? '[]')
+      const audio = this.querySelector('audio')!
+      const stage = this.querySelector<HTMLElement>('[data-stage]')!
+      const discs = [...this.querySelectorAll<HTMLButtonElement>('[data-disc]')]
+      const dots = [...this.querySelectorAll<HTMLButtonElement>('[data-artist]')]
+      const tracklists = [...this.querySelectorAll<HTMLOListElement>('[data-tracklist]')]
+      const name = this.querySelector<HTMLElement>('[data-artist-name]')!
+      const status = this.querySelector<HTMLElement>('[data-vinyl-status]')!
+      const motion = matchMedia('(prefers-reduced-motion: reduce)')
+      let active = 0
+      let selected = 0
+      let suppressPointerClick = false
+      let usingFallback = false
+      let drag: { id: number; x: number; y: number; at: number; moving: boolean } | undefined
+
+      const song = () => artists[active].tracks[selected]
+      const currentRow = () => tracklists[active].children[selected] as HTMLElement
+      const inBounds = (index: number) => index >= 0 && index < artists.length
+
+      function setProgress(value: number) {
+        currentRow().style.setProperty('--track-progress', Math.max(0, Math.min(1, value)) * 100 + '%')
+      }
+      function reset() {
+        audio.pause()
+        audio.removeAttribute('src')
+        audio.load()
+        usingFallback = false
+        setProgress(0)
+        status.textContent = ''
+      }
+      function updateCover(animate = false) {
+        const cover = discs[active].querySelector<HTMLElement>('.disc-cover')!
+        if (song().cover && cover.querySelector('img')?.getAttribute('src') !== song().cover) {
+          const img = new Image()
+          img.alt = ''
+          img.draggable = false
+          img.src = song().cover!
+          img.onerror = () => img.remove()
+          cover.replaceChildren(img)
+        } else if (!song().cover) cover.replaceChildren()
+        if (animate && !motion.matches) {
+          const ring = discs[active].querySelector<HTMLElement>('.disc-spin')!
+          ring.animate([{ scale: '1' }, { scale: '.95', offset: .42 }, { scale: '1' }], { duration: 250, easing: 'ease-out' })
+        }
+      }
+      function updateSelection() {
+        const playing = !audio.paused && !audio.ended
+        discs.forEach((disc, index) => {
+          const offset = index - active
+          disc.dataset.offset = String(offset)
+          disc.style.setProperty('--orbit-angle', offset * 26 + 'deg')
+          disc.setAttribute('aria-label', offset ? '切换至 ' + artists[index].name : (playing ? '暂停 ' : '播放 ') + song().title)
+        })
+        tracklists.forEach((list, index) => {
+          list.hidden = index !== active
+          list.querySelectorAll('button').forEach((button, row) => {
+            if (index === active && row === selected) button.setAttribute('aria-current', 'true')
+            else button.removeAttribute('aria-current')
+          })
+        })
+        dots.forEach((dot, index) => dot.setAttribute('aria-pressed', String(index === active)))
+        name.textContent = artists[active].name
+        stage.classList.toggle('is-playing', playing)
+      }
+      function updateCredit() {
+        const link = document.querySelector<HTMLAnchorElement>('[data-orbital-credit]')
+        if (!link) return
+        const url = new URL(song().appleMusic)
+        if (url.hostname === 'music.apple.com' && url.searchParams.has('i')) {
+          url.searchParams.set('app', 'itunes')
+          link.href = url.href
+          link.hidden = false
+        } else link.hidden = true
+      }
+      function selectArtist(index: number) {
+        if (!inBounds(index) || index === active) return
+        reset()
+        active = index
+        selected = 0
+        updateCover()
+        updateSelection()
+        updateCredit()
+      }
+      function play() {
+        const target = song()
+        if (!target.source) {
+          status.textContent = target.title + ' 可通过歌单旁的 Apple Music 链接打开。'
+          return
+        }
+        if (!audio.hasAttribute('src')) audio.src = target.source
+        audio.play().catch(error => {
+          if (target === song() && error.name !== 'AbortError') status.textContent = '无法播放 ' + target.title
+        })
+      }
+      function toggle() {
+        if (audio.paused) play()
+        else audio.pause()
+      }
+      function selectSong(index: number) {
+        if (index === selected) return
+        reset()
+        selected = index
+        updateCover(true)
+        updateSelection()
+        updateCredit()
+        play()
+      }
+      function paint() {
+        const { currentTime, duration } = audio
+        if (Number.isFinite(duration) && duration > 0) setProgress(currentTime / duration)
+      }
+
+      discs.forEach((disc, index) => {
+        const image = disc.querySelector('img')
+        if (image) image.onerror = () => image.remove()
+        disc.onclick = event => {
+          if (event.detail && suppressPointerClick) return
+          if (index === active) toggle()
+          else selectArtist(index)
+        }
+      })
+      dots.forEach((dot, index) => { dot.onclick = () => selectArtist(index) })
+      stage.onpointerdown = event => {
+        if (!event.isPrimary || event.button !== 0) return
+        suppressPointerClick = false
+        drag = { id:event.pointerId, x:event.clientX, y:event.clientY, at:performance.now(), moving:false }
+      }
+      stage.onpointermove = event => {
+        if (drag?.id !== event.pointerId) return
+        const delta = event.clientX - drag.x
+        if (!drag.moving && Math.abs(delta) > 8 && Math.abs(delta) > Math.abs(event.clientY - drag.y)) {
+          drag.moving = true
+          stage.setPointerCapture(event.pointerId)
+          stage.classList.add('is-dragging')
+        }
+        if (drag.moving) {
+          const turns = delta / 10
+          const limit = (turns > 0 && active === 0) || (turns < 0 && active === artists.length - 1) ? 5 : 20
+          stage.style.setProperty('--drag-angle', Math.max(-limit, Math.min(limit, turns)) + 'deg')
+        }
+      }
+      const endDrag = (event: PointerEvent) => {
+        if (drag?.id !== event.pointerId) return
+        const gesture = drag
+        drag = undefined
+        stage.classList.remove('is-dragging')
+        stage.style.removeProperty('--drag-angle')
+        if (!gesture.moving) return
+        suppressPointerClick = true
+        if (event.type !== 'pointerup') return
+        const delta = event.clientX - gesture.x
+        const speed = Math.abs(delta) / Math.max(1, performance.now() - gesture.at)
+        if (Math.abs(delta) > 54 || (Math.abs(delta) > 25 && speed > .36)) selectArtist(active + (delta < 0 ? 1 : -1))
+      }
+      stage.onpointerup = endDrag
+      stage.onpointercancel = endDrag
+      stage.onlostpointercapture = endDrag
+
+      tracklists.forEach(list => {
+        list.querySelectorAll<HTMLButtonElement>('[data-track]').forEach((row, index) => {
+          row.onclick = event => {
+            if (index !== selected) return selectSong(index)
+            if (event.detail && Number.isFinite(audio.duration) && audio.duration > 0) {
+              const area = row.getBoundingClientRect()
+              audio.currentTime = Math.max(0, Math.min(1, (event.clientX - area.left) / area.width)) * audio.duration
+              paint()
+            } else toggle()
+          }
+        })
+      })
+      this.onkeydown = event => {
+        if (!(event.target instanceof Element) || !event.target.closest('[data-disc], [data-artist]')) return
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault()
+          selectArtist(active + (event.key === 'ArrowLeft' ? -1 : 1))
+          discs[active].focus({ preventScroll:true })
+        }
+      }
+      audio.onplay = updateSelection
+      audio.onpause = updateSelection
+      audio.onended = () => { paint(); updateSelection() }
+      audio.ontimeupdate = paint
+      audio.onseeked = paint
+      audio.onerror = () => {
+        const current = song()
+        if (!usingFallback && current.source === current.audio && current.preview) {
+          usingFallback = true
+          audio.src = current.preview
+          play()
+        } else {
+          status.textContent = '试听暂不可用，可打开 Apple Music。'
+          updateSelection()
+        }
+      }
+      updateSelection()
+      updateCredit()
+    }
+  }
+  customElements.define('orbital-vinyl', OrbitalVinyl)
+</script>
+<style>
+  orbital-vinyl { display:block; }
+  orbital-vinyl [hidden] { display:none !important; }
+  .vinyl-stage { position:relative; width:min(100%,680px); height:220px; margin:auto; overflow:hidden; touch-action:pan-y; user-select:none; cursor:grab; mask-image:linear-gradient(to bottom,#000 0%,#000 72%,transparent 100%); }
+  .disc { --disc-size:188px; --cover-size:104px; position:absolute; top:6px; left:calc(50% - var(--disc-size) / 2); width:var(--disc-size); aspect-ratio:1; border-radius:50%; transform-origin:50% 520px; transform:rotate(calc(var(--orbit-angle) + var(--drag-angle, 0deg))); transition:transform .55s cubic-bezier(.22,1,.36,1), opacity .38s; opacity:.86; }
+  .disc[data-offset='0'] { z-index:2; opacity:1; }
+  .disc:focus-visible { outline:2px solid hsl(var(--primary)); outline-offset:2px; }
+  .vinyl-stage.is-dragging { cursor:grabbing; }
+  .vinyl-stage.is-dragging .disc { pointer-events:none; transition:none; }
+  .disc-spin, .disc-sheen, .disc-action { position:absolute; inset:0; border-radius:50%; }
+  .disc-spin { display:grid; place-items:center; background:repeating-radial-gradient(circle,#1c1b20 0 1px,#303037 2px,#232329 3px 5px); box-shadow:inset 0 0 2px #aaa8,inset 0 0 20px #000b,0 8px 17px #0003; animation:vinyl-turn 8s linear infinite paused; }
+  .is-playing .disc[data-offset='0'] .disc-spin { animation-play-state:running; }
+  .disc-cover { display:block; width:var(--cover-size); aspect-ratio:1; border-radius:50%; overflow:hidden; background:var(--sticker); box-shadow:0 0 0 1px #c8c2c033; }
+  .disc-cover img { display:block; margin:0; width:100%; height:100%; object-fit:cover; }
+  .disc-spindle { position:absolute; left:50%; top:50%; width:6px; height:6px; border-radius:50%; transform:translate(-50%,-50%); background:#17161b; border:1px solid #bbb9; }
+  .disc-sheen { pointer-events:none; background:conic-gradient(from 14deg,transparent 0 65deg,#fff0 77deg,#eeeef123 99deg,transparent 125deg 237deg,#eeeef121 266deg,transparent 294deg); }
+  .disc-action { display:grid; inset:calc(50% - 18px); place-items:center; opacity:0; background:#18171cb0; color:#fff; transition:opacity .2s; }
+  .disc[data-offset='0']:is(:hover,:focus-visible) .disc-action { opacity:1; }
+  .disc-action svg { width:19px; fill:currentColor; }
+  .disc-pause,.is-playing .disc-play { display:none; }
+  .is-playing .disc-pause { display:block; }
+  .vinyl-caption { display:grid; justify-items:center; gap:.15rem; }
+  .artist-dots { display:flex; gap:.25rem; }
+  .artist-dots button { width:24px; height:22px; display:grid; place-items:center; }
+  .artist-dots button::before { content:''; width:6px; height:6px; border-radius:50%; background:hsl(var(--muted-foreground)/.38); }
+  .artist-dots button[aria-pressed='true']::before { background:hsl(var(--primary)); }
+  .vinyl-tracklist { max-width:420px; margin:.45rem auto 0; padding:0; list-style:none; }
+  .vinyl-track { position:relative; isolation:isolate; margin:0; padding:0; border-radius:.55rem; }
+  .vinyl-track::before { content:''; position:absolute; z-index:-1; inset:0 auto 0 0; width:var(--track-progress,0%); border-radius:inherit; background:hsl(var(--primary)/.09); transition:width .18s linear; }
+  .twice-tracks .vinyl-track::before { background:linear-gradient(90deg,#fcc89b3d,#f279a838); }
+  :global(.dark) .twice-tracks .vinyl-track::before { background:linear-gradient(90deg,#fcc89b20,#f279a825); }
+  .vinyl-track button { position:relative; width:100%; min-height:31px; padding:0 2rem; text-align:center; font-size:.87rem; color:hsl(var(--muted-foreground)); }
+  .vinyl-track button[aria-current='true'], .vinyl-track button:hover { color:hsl(var(--foreground)); }
+  .vinyl-track a { position:absolute; right:.35rem; top:50%; transform:translateY(-50%); opacity:0; color:hsl(var(--primary)); text-decoration:none; padding:.25rem; transition:opacity .15s; }
+  .vinyl-track:is(:hover,:focus-within) a { opacity:.72; }
+  @media(hover:none) { .vinyl-track button[aria-current='true'] + a { opacity:.6; } }
+  @media(max-width:600px) {
+    .vinyl-stage { height:191px; }
+    .disc { --disc-size:164px; --cover-size:90px; transform-origin:50% 440px; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .disc,.vinyl-track::before { transition:none; }
+    .disc-spin { animation:none; }
+  }
+  @keyframes vinyl-turn { to { transform:rotate(1turn); } }
+</style>

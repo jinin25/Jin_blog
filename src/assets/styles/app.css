@@ -1,0 +1,111 @@
+/* Theme */
+:root {
+  /* Primary */
+  --primary: 200.4000 25.2525% 38.8235%;
+  /* Foreground */
+  --foreground: 45.0000 5.5556% 14.1176%;
+  --muted-foreground: 41.5385 5.7269% 44.5098%;
+  /* Background */
+  --background: 42.8571 33.3333% 95.8824%;
+  --muted: 40.0000 30.0000% 92.1569%;
+  --card: 45.0000 40.0000% 98.0392%;
+
+  /* Basic */
+  --border: 41.5385 21.3115% 88.0392%;
+  --input: 240 5.9% 90%;
+  --ring: 240 5.9% 10%;
+  --radius: 0.5rem;
+}
+.dark {
+  /* Primary */
+  --primary: 200.7692 25.4902% 60.0000%;
+  /* Foreground */
+  --foreground: 42.8571 21.8750% 87.4510%;
+  --muted-foreground: 40.0000 5.4054% 56.4706%;
+  /* Background */
+  --background: 225.0000 8.3333% 9.4118%;
+  --muted: 220.0000 10.8434% 16.2745%;
+  --card: 220.0000 9.0909% 12.9412%;
+
+  /* Basic */
+  --border: 222.0000 10.2041% 19.2157%;
+  --input: 240 3.7% 17.9%;
+  --ring: 240 4.9% 83.9%;
+}
+:root {
+  --un-default-border-color: hsl(var(--border) / 1);
+}
+html.dark {
+  color-scheme: dark;
+}
+
+/* Global */
+a {
+  transition: color 0.2s ease;
+  &:hover {
+    color: var(--primary-hover);
+  }
+}
+
+body { font-family: Inter, "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; }
+code, pre, samp { font-family: "JetBrains Mono", ui-monospace, monospace; }
+.prose:lang(zh-CN) { line-height: 1.78; }
+.prose:lang(zh-CN) :is(h1,h2,h3) { font-weight: 650; line-height: 1.35; }
+.prose:lang(zh-CN) p { margin-block: .8em; }
+.prose mark { background: hsl(var(--primary) / .18); color: inherit; border-radius: .2em; padding-inline: .16em; }
+.prose .markdown-alert-title svg { fill: currentColor; flex-shrink: 0; }
+.prose img.center { display: block; margin-inline: auto; }
+
+:root {
+  --prose-ink: #3a3833;
+  --primary-hover: #3b5867;
+  --border-hover: #d5cfc3;
+  --paper-serif: "Newsreader", "Noto Serif SC", "Songti SC", "STSong", SimSun, Georgia, serif;
+  --alert-wash: 6%;
+}
+.dark {
+  --prose-ink: #e6e2d8;
+  --primary-hover: #96b5c6;
+  --border-hover: #42474e;
+  --alert-wash: 10%;
+}
+header-component > a[aria-label="Brand"], main h1, .prose blockquote {
+  font-family: var(--paper-serif);
+}
+.prose { color: var(--prose-ink); }
+.post-preview > a:hover { border-color: var(--border-hover); }
+.prose .markdown-alert {
+  margin-block: .85rem;
+  padding: .65rem .95rem;
+  border: 1px solid hsl(var(--border));
+  border-inline-start: 3px solid var(--alert-accent);
+  border-radius: .75rem;
+  background: color-mix(in srgb, var(--alert-accent) var(--alert-wash), hsl(var(--card)));
+  color: var(--prose-ink);
+}
+.prose .markdown-alert-title {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  color: color-mix(in srgb, var(--alert-accent) 84%, var(--prose-ink));
+}
+.prose .markdown-alert-title strong { color: inherit; }
+.prose .markdown-alert > :first-child { margin-top: 0; }
+.prose .markdown-alert > :last-child { margin-bottom: 0; }
+.markdown-alert-note { --alert-accent: #5c7a8a; }
+.dark .markdown-alert-note { --alert-accent: #7fa1b3; }
+.markdown-alert-tip { --alert-accent: #5b7a69; }
+.dark .markdown-alert-tip { --alert-accent: #7da38e; }
+.markdown-alert-important { --alert-accent: #7a6b88; }
+.dark .markdown-alert-important { --alert-accent: #a191b2; }
+.markdown-alert-warning { --alert-accent: #a87b5b; }
+.dark .markdown-alert-warning { --alert-accent: #c99d7d; }
+.markdown-alert-caution { --alert-accent: #a2625e; }
+.dark .markdown-alert-caution { --alert-accent: #c4837e; }
+
+:root { --reading-gradient: linear-gradient(90deg, #fcc89b, #f279a8); }
+::selection { background: rgb(252 200 155 / .40); color:#262522; }
+.dark ::selection { background: rgb(255 95 162 / .24); color:#f5f2eb; }
+
+:root { --github-empty:#f5e9ea; }
+.dark { --github-empty:#292326; }

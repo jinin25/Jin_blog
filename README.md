@@ -1,156 +1,151 @@
-# ThoughtLite
+# Astro Theme Pure
 
-<div align="center">
-    <p>
-        <img alt="ThoughtLite Light Mode Preview" src=".github/assets/preview-light.webp">
-        <img alt="ThoughtLite Dark Mode Preview" src=".github/assets/preview-dark.webp">
-    </p>
-    <p>
-        <a href="https://github.com/tuyuritio/astro-theme-thought-lite/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/tuyuritio/astro-theme-thought-lite"></a>
-        <a href="https://raw.githubusercontent.com/tuyuritio/astro-theme-thought-lite/refs/heads/main/LICENSE"><img alt="GitHub License" src="https://img.shields.io/github/license/tuyuritio/astro-theme-thought-lite"></a>
-        <a href="https://deepwiki.com/tuyuritio/astro-theme-thought-lite"><img alt="Ask DeepWiki" src="https://deepwiki.com/badge.svg"></a>
-    </p>
-    <p>A modern <a href="https://astro.build/">Astro</a> theme, focused on content creation 🌟</p>
-    <p>
-        <small><ins>English</ins></small>
-        <small><a href="README.zh-cn.md">简体中文</a></small>
-        <small><a href="README.ja.md">日本語</a></small>
-    </p>
-</div>
+English | [简体中文](./README-zh-CN.md)
+
+A simple, fast and powerful blog & document theme built by Astro.
+
+[![GitHub deployments](https://img.shields.io/github/deployments/cworld1/astro-theme-pure/production?style=flat&logo=vercel&label=vercel)](https://astro-pure.js.org/)
+[![NPM Version](https://img.shields.io/npm/v/astro-pure?logo=npm&style=flat)](https://www.npmjs.com/package/astro-pure)
+[![GitHub Release](https://img.shields.io/github/v/release/cworld1/astro-theme-pure?include_prereleases&style=flat&label=template)](https://github.com/cworld1/astro-theme-pure/releases)
+[![GitHub License](https://img.shields.io/github/license/cworld1/astro-theme-pure?style=flat)](https://github.com/cworld1/astro-theme-pure/blob/main/LICENSE)
+
+![image](./.github/assets/header.webp)
+![image](./.github/assets/body.webp)
 
 > [!NOTE]
-> - `main` branch✅: Static build, can be deployed on any static hosting platform.
-> - `cloudflare` branch: Enables built-in comment system, only deployable on Cloudflare.
+> Known issues: Header & customize options is still under development (template exposed still).
 
-🎬 **Live Demo**: [Vercel](https://thought-lite.vercel.app/)
+## Introduction
 
-## ✨ Features
+Checkout [Demo Site →](https://astro-pure.js.org/)
 
-- [x] **Responsive Design** - Adaptive for mobile, tablet, and desktop.
-- [x] **Light / Dark Mode** - Auto-follows system preference with manual toggle support.
-- [x] **CSR Dynamic Content Filtering** - List filtering and pagination via History API.
-- [x] **i18n Support** - Extensible multilingual support, also works perfectly in monolingual mode.
-- [x] **Sitemap & Feed Subscription** - Automated generation of Sitemap and Atom Feed.
-- [x] **OpenGraph Support** - Built-in Open Graph meta tags for optimized social media sharing.
+### :fire: Features
 
-## ⚡️ Quick Start
+- [x] :rocket: Fast & high performance
+- [x] :star: Simple & clean design
+- [x] :iphone: Responsive design
+- [x] :mag: Full-site search built with [pagefind](https://pagefind.app/)
+- [x] :world_map: Sitemap & RSS feed
+- [x] :spider_web: SEO-friendly
+- [x] :book: TOC (table of contents)
+- [x] :framed_picture: Dynamic open graph generation for posts
+- [x] :framed_picture: Mediumzoom lightbox for images
 
-### Using Astro Command
+### :package: Components
 
-Run the following command:
+Theme includes a lot of components, which can not only be used in the theme, but also in other astro projects.
 
-```sh
-pnpm create astro --template tuyuritio/astro-theme-thought-lite
+> For other astro projects, UnoCSS is required. See [Package README](https://github.com/cworld1/astro-theme-pure/blob/main/packages/pure/README.md#use-with-common-astro-project) for more details.
 
-# Follow the interactive prompts to create the project
+- Basic components: `Aside`, `Tabs`, `Timeline`, `Steps`, `Spoiler`...
+- Advanced components: `GithubCard`, `LinkPreview`, `Quote`, `QRCode`...
 
-cd <your-project-name>
-pnpm dev
+### :white_check_mark: Lighthouse score
+
+[![lighthouse-score](./.github/assets/lighthouse-score.png)](https://pagespeed.web.dev/analysis/https-cworld-top/o229zrt5o4?form_factor=mobile&hl=en)
+
+## Documentation
+
+[Docs](https://astro-pure.js.org/docs) | [Showcase](https://github.com/cworld1/astro-theme-pure/issues/10)
+
+## Package
+
+See [astro-theme-pure](https://www.npmjs.com/package/astro-pure) on npm.
+
+## Local development
+
+### Environment requirements
+
+> [!WARNING]
+> Astro 6.0+ requires Node.js 22.12.0 or newer. Odd-numbered Node.js versions such as 23 are not supported by Astro.
+
+You can choose one of the following methods for project development:
+
+- [Bun](https://bun.com/get)
+- [Node.js](https://nodejs.org/)
+
+
+For deployment methods using container like [Docker](https://docs.docker.com/get-started/get-docker) & [Docker Compose](https://docs.docker.com/compose/install), please refer the documention [Using Docker Compose](https://astro-pure.js.org/docs/setup/using-docker-compose).
+
+### Getting started
+
+1. Clone the repository and enter the directory:
+   ```shell
+   git clone https://github.com/cworld1/astro-theme-pure.git
+   cd astro-theme-pure
+   ```
+
+   Edit `src/site.config.ts` to customize the site.
+
+2. Install dependencies:
+   ```shell
+   bun install
+   ```
+   
+3. Start the development server:
+   ```shell
+   bun dev
+   # or
+   pnpm dev
+   # or
+   yarn run dev
+   # or
+   npm run dev
+   ```
+   
+   The development server runs at http://localhost:4321 by default.
+
+### Creating a new blog article
+
+After setting up either development environment, you can create a new blog article:
+
+```shell
+bun pure new
 ```
 
-### Using Template
+## Deployment
 
-1. [Use this template](https://github.com/new?template_name=astro-theme-thought-lite&template_owner=tuyuritio) to create a new repository or [fork](https://github.com/tuyuritio/astro-theme-thought-lite/fork) this repository.
-2. Run the following commands:
+### Manual deployment
 
-```sh
-git clone <your-repo-url>
-cd <your-repo-name>
-pnpm install
-pnpm dev
+Build the production site into the `./dist` directory:
+
+```shell
+bun run build
+```
+   
+Once the build is complete, the generated static files will be located in the `./dist` directory. You can deploy this directory to any platform that supports static site hosting.
+   
+Preview the production build locally:
+
+```shell
+bun preview
 ```
 
-## 🔧 Configuration
+### Static hosting platforms
 
-Customize site configuration and internationalization (i18n) by modifying the following files:
+You can deploy your blog to any static site hosting platform.
 
-- `.env`
-- `astro.config.ts`
-- `site.config.ts`
+- Refer to the official [Astro Deployment Guide](https://docs.astro.build/en/guides/deploy/) for specific deployment methods.
+- Depending on the deployment platform you choose, you may need to modify the `astro.config.ts` configuration file in the project.
 
-For basic configuration, refer to the [Site Configuration Guide](src/content/note/en/configuration.md).
+| Vercel | Netlify |
+| :---: | :---: |
+| [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fcworld1%2Fastro-theme-pure) | [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/cworld1/astro-theme-pure) |
 
-For i18n configuration, refer to the [Internationalization Configuration Guide](src/content/note/en/internationalization.md).
+## Contributions
 
-## 💻 Commands
+To spend more time coding and less time fiddling with whitespace, this project uses code conventions and styles to encourage consistency. Code with a consistent style is easier (and less error-prone!) to review, maintain, and understand.
 
-The theme provides the following commonly used commands:
+## Thanks
 
-| Command | Action |
-| --- | --- |
-| `pnpm install` | Install project dependencies |
-| `pnpm update` | Update project dependencies |
-| `pnpm new` | Create a new content file |
-| `pnpm dev` | Start the local development server (default: `http://localhost:4321`) |
-| `pnpm check` | Run Astro type checking |
-| `pnpm build` | Build the production version |
-| `pnpm preview` | Preview the built site |
-| `pnpm format` | Format code |
-| `pnpm lint` | Lint code |
+- [Astro Cactus](https://github.com/chrismwilliams/astro-theme-cactus)
+- [Astro Resume](https://github.com/srleom/astro-theme-resume)
+- [Starlight](https://github.com/withastro/starlight)
 
-## 🚀 Deployment
+Other third party references are on [Docs#Contributions](https://astro-pure.js.org/docs/advanced/about). Appreciate for all open source libraries.
 
-The current branch can be fully static built and deployed on any static hosting platform.
+## License
 
-For deployment methods on various platforms, refer to the [Astro Official Deployment Guide](https://docs.astro.build/en/guides/deploy/).
+This project is licensed under the Apache 2.0 License.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/tuyuritio/astro-theme-thought-lite&project-name=astro-blog-thought-lite&repository-name=astro-blog-thought-lite&teamSlug=tuyuritios-projects)
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/integration/start/deploy?repository=https://github.com/tuyuritio/astro-theme-thought-lite)
-
-## 🔄 Updates
-
-Run the following commands to sync upstream updates:
-
-```sh
-git remote add theme https://github.com/tuyuritio/astro-theme-thought-lite.git
-git fetch theme
-git merge theme/main    # Add `--allow-unrelated-histories` flag for first update
-pnpm install
-```
-
-## ✍️ Content Creation
-
-Content creation is centralized in the `src/content` directory, mainly including:
-
-- `note` - Focused on carefully crafted and detailed long-form works
-- `jotting` - Lightweight and immediate content recording
-- `preface` - Displayed on the homepage as the first impression
-- `information` - Containing various descriptive content
-
-For details, refer to the [Content Creation Guide](src/content/note/en/content.md).
-
-## 🤝 Contributing
-
-All kinds of contributions are welcome and appreciated!
-
-- Help promote the project or assist other users
-- Report [issues](https://github.com/tuyuritio/astro-theme-thought-lite/issues) or suggest new features
-- Improve documentation or help with internationalization (i18n)
-- Submit code contributions - see the [Code Contribution Guide](CONTRIBUTING.md) for more details
-
-## 🙏 Acknowledgments
-
-### Tech Stack
-
-- **Core Framework** - [Astro](https://astro.build/)
-- **Core Language** - [TypeScript](https://www.typescriptlang.org/)
-- **UI Components** - [Svelte](https://svelte.dev/)
-- **CSS Engine** - [Tailwind CSS](https://tailwindcss.com/)
-- **Icons** - [Iconify](https://iconify.design/)
-- **Fonts** - [Google Fonts](https://fonts.google.com/) | [ZeoSeven Fonts](https://fonts.zeoseven.com/)
-- **Image Viewer** - [Medium Zoom](https://github.com/francoischalifour/medium-zoom)
-- **SPA Transitions** - [Swup](https://swup.js.org/)
-- **Time Handling** - [Luxon](https://moment.github.io/luxon/)
-- **Code Quality** - [Biome](https://biomejs.dev/)
-- **Static Deployment** - [Vercel](https://vercel.com/)
-
-### Inspiration
-
-- [Astro Sphere](https://github.com/markhorn-dev/astro-sphere)
-- [astro-vitesse](https://github.com/adrian-ub/astro-vitesse)
-- [Miniblog](https://github.com/nicholasdly/miniblog)
-- [AstroPaper with I18n](https://github.com/yousef8/astro-paper-i18n)
-
-## 📜 License
-
-This project is licensed under [GPLv3](LICENSE), allowing free modification and distribution, but the original copyright notice must be retained.
+[![Star History Chart](https://star-history.dera.page/svg?repos=cworld1/astro-theme-pure&type=Date)](https://star-history.dera.page/#cworld1/astro-theme-pure&Date)

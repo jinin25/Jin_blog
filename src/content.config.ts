@@ -1,63 +1,45 @@
-import { glob } from "astro/loaders";
-import { defineCollection, z } from "astro:content";
+import { defineCollection } from 'astro:content'
+import { glob } from 'astro/loaders'
+import { z } from 'astro/zod'
 
-/**
- * Note collection configuration
- * Represents main blog articles with comprehensive metadata
- */
-const note = defineCollection({
-	// Load all markdown files except those starting with underscore (private/draft files)
-	loader: glob({ pattern: ["**/*.md", "!**/_*.md", "!**/_*/*.md"], base: "./src/content/note" }),
-	schema: z.object({
-		title: z.string(), // Post title (required)
-		timestamp: z.date(), // Publication date (required)
-		series: z.string().optional(), // Series name for grouped posts
-		tags: z.array(z.string()).optional(), // Array of topic tags
-		description: z.string().optional(), // Post description/excerpt
-		sensitive: z.boolean().default(false), // Marks content as sensitive
-		toc: z.boolean().default(false), // Whether to show table of contents
-		top: z.number().int().nonnegative().default(0), // Top priority for sorting (higher is more important)
-		draft: z.boolean().default(false) // Draft status (excludes from public listing)
-	})
-});
+function removeDupsAndLowerCase(array: string[]) {
+  if (!array.length) return array
+  const lowercaseItems = array.map((str) => str.toLowerCase())
+  const distinctItems = new Set(lowercaseItems)
+  return Array.from(distinctItems)
+}
 
-/**
- * Jotting collection configuration
- * Represents shorter posts, quick thoughts, or micro-blog entries
- */
-const jotting = defineCollection({
-	// Load all markdown files except those starting with underscore
-	loader: glob({ pattern: ["**/*.md", "!**/_*.md", "!**/_*/*.md"], base: "./src/content/jotting" }),
-	schema: z.object({
-		title: z.string(), // Jotting title (required)
-		timestamp: z.date(), // Publication date (required)
-		tags: z.array(z.string()).optional(), // Array of topic tags
-		description: z.string().optional(), // Brief description
-		sensitive: z.boolean().default(false), // Marks content as sensitive
-		top: z.number().int().nonnegative().default(0), // Top priority for sorting (higher is more important)
-		draft: z.boolean().default(false) // Draft status
-	})
-});
+// Define blog collection
+const blog = defineCollection({
+  // Load Markdown and MDX files in the `src/content/blog/` directory.
+  loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
+  // Required
+  schema: ({ image }) =>
+    z.object({
+      // Required
+      title: z.string().max(60),
+      description: z.string().max(160),
+      publishDate: z.coerce.date(),
+      // Optional
+      updatedDate: z.coerce.date().optional(),
+      heroImage: z
+        .object({
+          src: image(),
+          alt: z.string().optional(),
+          inferSize: z.boolean().optional(),
+          width: z.number().optional(),
+          height: z.number().optional(),
 
-/**
- * Preface collection configuration
- * Represents introductory content, site announcements, or special pages
- */
-const preface = defineCollection({
-	// Load all markdown files
-	loader: glob({ pattern: "**/*.md", base: "./src/content/preface" }),
-	schema: z.object({
-		timestamp: z.date() // Creation timestamp
-	})
-});
+          color: z.string().optional()
+        })
+        .optional(),
+      tags: z.array(z.string()).default([]).transform(removeDupsAndLowerCase),
+      language: z.string().optional(),
+      series: z.string().optional(),
+      draft: z.boolean().default(false),
+      // Special fields
+      comment: z.boolean().default(true)
+    })
+})
 
-/**
- * Information collection configuration
- * Represents static content like about pages, policies, or site information
- */
-const information = defineCollection({
-	// Load both markdown and YAML files for mixed content types
-	loader: glob({ pattern: "**/*.{md,mdx,yaml}", base: "./src/content/information" })
-});
-
-export const collections = { note, jotting, preface, information };
+export const collections = { blog }

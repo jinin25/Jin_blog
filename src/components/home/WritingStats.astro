@@ -1,0 +1,90 @@
+---
+import { readFileSync } from 'node:fs'
+import { render, type CollectionEntry } from 'astro:content'
+interface Props { posts: CollectionEntry<'blog'>[] }
+const { posts } = Astro.props
+const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' })
+const today = Date.parse(date.format(new Date()) + 'T00:00:00Z')
+const dayMs = 86_400_000
+const firstPublicPost = Date.parse('2026-01-31T00:00:00Z')
+const daysOnline = Math.max(0, Math.floor((today - firstPublicPost) / dayMs))
+const counts = new Map<string, { posts: number; words: number }>()
+let latest = 0
+let total = 0
+for (const post of posts) {
+  const { remarkPluginFrontmatter } = await render(post)
+  const words = Number(remarkPluginFrontmatter.words ?? 0)
+  total += words
+  const { publishDate, updatedDate } = post.data
+  latest = Math.max(latest, +(updatedDate ?? publishDate))
+  for (const key of new Set([publishDate, updatedDate ?? publishDate].map(value => date.format(value)))) {
+    const cell = counts.get(key) ?? { posts: 0, words: 0 }
+    counts.set(key, { posts: cell.posts + 1, words: cell.words + words })
+  }
+}
+type Day = { date: string; count: number; level: number }
+function cachedDays(): Day[] | undefined {
+  try {
+    const data = JSON.parse(readFileSync('src/data/github-contributions.json', 'utf8'))
+    if (data.account === 'jinin25' && Array.isArray(data.days) && data.days.length === 364 &&
+        data.days.every((item: Day) => /^\d{4}-\d{2}-\d{2}$/.test(item.date) &&
+          Number.isInteger(item.count) && item.count >= 0 && Number.isInteger(item.level) &&
+          item.level >= 0 && item.level <= 4)) return data.days
+  } catch {}
+}
+const github = cachedDays()
+const palette = ['#7eb6d9','#a8c67d','#f2a8b8','#b296c9','#f4b98a','#7fc4b5','#c5beb2','#e07c88','#6f95c4']
+const opacity = [0, 55, 72, 88, 100]
+const totalContributions = github?.reduce((sum, day) => sum + day.count, 0)
+let activeDay = 0
+const cells = (github ?? Array.from({ length: 364 }, (_, i) => {
+  const key = new Date(today - (363 - i) * dayMs).toISOString().slice(0, 10)
+  const { posts, words } = counts.get(key) ?? { posts: 0, words: 0 }
+  return { date: key, count: posts, level: !posts ? 0 : posts >= 3 || words >= 3000 ? 4 : posts >= 2 || words >= 1000 ? 3 : 1 }
+})).map(({ date, count, level }) => ({
+  date, count,
+  color: count ? 'color-mix(in srgb, ' + palette[activeDay++ % palette.length] + ' ' + opacity[Math.max(1, level)] + '%, var(--github-empty))' : 'var(--github-empty)'
+}))
+const caption = github ? totalContributions?.toLocaleString('zh-CN') + ' 次 GitHub 贡献 · 最近 52 周' : '最近 52 周 · 本地写作活动'
+const monthName = new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' })
+const months = cells.flatMap(({ date }, index) => {
+  if (index && cells[index - 1].date.slice(0, 7) === date.slice(0, 7)) return []
+  return [{ label: monthName.format(new Date(date)), week: Math.floor(index / 7) + 1 }]
+})
+// Leave enough space between labels when the first month is only partially visible.
+if (months[1] && months[1].week < 4) months.shift()
+---
+<div class='rounded-2xl border bg-card p-4 sm:p-5'>
+  <dl class='grid grid-cols-4 gap-2'>
+    <div><dt>Posts</dt><dd>{posts.length}</dd></div>
+    <div><dt>Total Words</dt><dd>{total.toLocaleString('zh-CN')}</dd></div>
+    <div><dt>Days Online</dt><dd>{daysOnline.toLocaleString('zh-CN')}</dd></div>
+    <div><dt>Last Updated</dt><dd class='stats-date'>{latest ? date.format(latest) : '—'}</dd></div>
+  </dl>
+  <div class='activity-key'>
+    {github ? <a href='https://github.com/jinin25' title={github[0].date + ' — ' + github.at(-1)?.date}>{caption}</a> : <span>{caption}</span>}
+    <span class='palette' aria-hidden='true'>{palette.map(color => <i style={'--tone:' + color}></i>)}</span>
+  </div>
+  <div class='activity-months' aria-hidden='true'>
+    {months.map(({ label, week }) => (
+      <span style={`grid-column: ${Math.min(week, 50)} / span 3`}>{label}</span>
+    ))}
+  </div>
+  <div class='activity-grid' role='img' aria-label={caption}>
+    {cells.map(({ date, count, color }) => <span data-day={date} data-count={count} title={date + ' · ' + count + (github ? ' 次贡献' : ' 篇文章')} style={'--cell-color:' + color} />)}
+  </div>
+</div>
+<style>
+  dt, .activity-key { color: hsl(var(--muted-foreground)); font-size: .75rem }
+  dt { font-size:clamp(.625rem, 2.8vw, .75rem); white-space:nowrap }
+  dd { margin: .15rem 0 0; font-size: clamp(.85rem, 3vw, 1.25rem); font-weight: 600 }
+  .stats-date { font-size:clamp(.625rem, 2.6vw, 1.25rem); white-space:nowrap }
+  .activity-key { margin: 1rem 0 .5rem; display:flex; justify-content:space-between }
+  .palette { display:flex; gap:3px; align-items:center; }
+  .palette i { width:.45rem; height:.45rem; border-radius:2px; background:var(--tone); }
+  .activity-grid, .activity-months { display:grid; grid-template-columns:repeat(52,minmax(0,1fr)); gap:clamp(1px,.35vw,4px) }
+  .activity-grid { grid-auto-flow:column; grid-template-rows:repeat(7, auto) }
+  .activity-months { margin-bottom:.25rem; color:hsl(var(--muted-foreground) / .8); font-size:clamp(.5rem,1.55vw,.66rem); line-height:1.2 }
+  .activity-months span { grid-row:1; white-space:nowrap }
+  .activity-grid span { aspect-ratio:1; border-radius:2px; background:var(--cell-color) }
+</style>

@@ -1,157 +1,146 @@
-// @ts-check
-import { defineConfig, fontProviders } from "astro/config";
-import yaml from "@rollup/plugin-yaml";
-import mdx from "@astrojs/mdx";
-import sitemap from "@astrojs/sitemap";
-import svelte from "@astrojs/svelte";
-import tailwindcss from "@tailwindcss/vite";
-import swup from "@swup/astro";
-import githubLight from "shiki/themes/github-light.mjs";
+import { rehypeHeadingIds } from '@astrojs/markdown-remark'
+import { fileURLToPath } from 'node:url'
+import AstroPureIntegration from 'astro-pure'
+import { defineConfig, svgoOptimizer } from 'astro/config'
+import { close, createIndex } from 'pagefind'
+import rehypeKatex from 'rehype-katex'
+import remarkMath from 'remark-math'
+import remarkMarkers from 'remark-flexible-markers'
+import remarkGitHubAlert from './src/plugins/remark-github-alert.ts'
+import remarkAttr from './src/plugins/remark-attr.ts'
 
-import GFM from "remark-gfm";
-import ins from "remark-ins";
-import mark from "remark-flexible-markers";
-import CJK from "remark-cjk-friendly";
-import CJKStrikethrough from "remark-cjk-friendly-gfm-strikethrough";
-import math from "remark-math";
-import gemoji from "remark-gemoji";
-import footnote from "remark-footnotes-extra";
-import { remarkExtendedTable as table, extendedTableHandlers as tableHandler } from "remark-extended-table";
-import { rehypeHeadingIds as ids } from "@astrojs/markdown-remark";
-import anchor from "rehype-autolink-headings";
-import links from "rehype-external-links";
-import katex from "rehype-katex";
-import sectionize from "@hbsnow/rehype-sectionize";
+// Local integrations
+import rehypeAutolinkHeadings from './src/plugins/rehype-auto-link-headings.ts'
+// Shiki
+import {
+  addCollapse,
+  addCopyButton,
+  addLanguage,
+  addTitle,
+  updateStyle
+} from './src/plugins/shiki-custom-transformers.ts'
+import {
+  transformerNotationDiff,
+  transformerNotationHighlight,
+  transformerRemoveNotationEscape
+} from './src/plugins/shiki-official/transformers.ts'
+import config, { site } from './src/site.config.ts'
 
-import spoiler from "./src/utils/remark/spoiler";
-import attr from "./src/utils/remark/attr";
-import abbr from "./src/utils/remark/abbr";
-import ruby from "./src/utils/remark/ruby";
-import alerts from "./src/utils/remark/github-alert";
-import wrapper from "./src/utils/remark/table-wrapper";
-import copy from "./src/utils/code-copy";
-import reading from "./src/utils/remark/reading";
-import figure from "./src/utils/remark/figure";
-
-import siteConfig from "./site.config";
-import ZeoSevenFonts from "./src/fonts/zeo-seven-fonts";
+const pure = AstroPureIntegration(config)
 
 // https://astro.build/config
 export default defineConfig({
-	site: "https://jin-blog-iota.vercel.app",
-	trailingSlash: "never",
-	i18n: {
-		...siteConfig.i18n,
-		routing: {
-			redirectToDefaultLocale: false,
-			prefixDefaultLocale: false
-		}
-	},
-	markdown: {
-		remarkPlugins: [
-			[GFM, { singleTilde: false }],
-			ins,
-			mark,
-			spoiler,
-			attr,
-			CJK,
-			[CJKStrikethrough, { singleTilde: false }],
-			math,
-			gemoji,
-			footnote,
-			abbr,
-			[table, { colspanWithEmpty: true }],
-			wrapper,
-			ruby,
-			[alerts, { typeFormat: "capitalize" }],
-			reading
-		],
-		remarkRehype: {
-			footnoteLabel: null,
-			footnoteLabelTagName: "p",
-			footnoteLabelProperties: {
-				className: ["hidden"]
-			},
-			handlers: {
-				...tableHandler
-			}
-		},
-		rehypePlugins: [
-			ids,
-			[anchor, { behavior: "wrap" }],
-			[links, { target: "_blank", rel: ["nofollow", "noopener", "noreferrer"] }],
-			katex,
-			figure,
-			sectionize
-		],
-		smartypants: false,
-		shikiConfig: {
-			themes: {
-				light: {
-					...githubLight,
-					colorReplacements: {
-						"#fff": "var(--block-color)"
-					}
-				},
-				dark: "dark-plus"
-			},
-			transformers: [
-				copy({
-					duration: 1500
-				})
-			]
-		}
-	},
-	vite: {
-		// @ts-expect-error
-		plugins: [yaml(), tailwindcss()]
-	},
-	integrations: [
-		svelte(),
-		mdx(),
-		sitemap(),
-		swup({
-			globalInstance: true,
-			preload: false,
-			smoothScrolling: false,
-			progress: true
-		})
-	],
-	experimental: {
-		fonts: [
-			{
-				name: "Noto Serif",
-				provider: fontProviders.google(),
-				weights: [400, 700],
-				fallbacks: ["serif"],
-				cssVariable: "--font-noto-serif"
-			},
-			{
-				name: "Noto Serif SC",
-				provider: fontProviders.google(),
-				weights: [400, 700],
-				fallbacks: ["serif"],
-				cssVariable: "--font-noto-serif-sc"
-			},
-			{
-				name: "Noto Serif JP",
-				provider: fontProviders.google(),
-				weights: [400, 700],
-				fallbacks: ["serif"],
-				cssVariable: "--font-noto-serif-jp"
-			},
-			{
-				name: "Maple Mono NF CN",
-				provider: ZeoSevenFonts(),
-				fallbacks: ["monospace"],
-				cssVariable: "--font-maple-mono-nf-cn"
-			},
-			{
-				name: "The Peak Font Plus",
-				provider: ZeoSevenFonts(),
-				fallbacks: ["serif"],
-				cssVariable: "--font-the-peak-font-plus"
-			}
-		]
-	}
-});
+  // [Basic]
+  site,
+  // Deploy to a sub path
+  // https://astro-pure.js.org/docs/setup/deployment#platform-with-base-path
+  // base: '/astro-pure/',
+  trailingSlash: 'never',
+  // root: './my-project-directory',
+  server: { host: true },
+  // https://docs.astro.build/en/guides/prefetch/
+  prefetch: {
+    // prefetchAll: true,
+    defaultStrategy: 'viewport'
+  },
+
+  output: 'static',
+
+  // [Assets]
+  image: {
+    responsiveStyles: true,
+    service: { entrypoint: 'astro/assets/services/sharp' },
+    // domains: ['ghchart.rshah.org'],
+    remotePatterns: [{ protocol: 'https' }]
+  },
+  // [Markdown]
+  markdown: {
+    remarkPlugins: [remarkMath, remarkGitHubAlert, remarkAttr, remarkMarkers],
+    rehypePlugins: [
+      [rehypeKatex, {}],
+      rehypeHeadingIds,
+      [
+        rehypeAutolinkHeadings,
+        {
+          behavior: 'append',
+          properties: { className: ['anchor'] },
+          content: { type: 'text', value: '#' }
+        }
+      ]
+    ],
+    // https://docs.astro.build/en/guides/syntax-highlighting/
+    shikiConfig: {
+      themes: {
+        light: 'github-light',
+        dark: 'github-dark'
+      },
+      transformers: [
+        // Two copies of @shikijs/types (one under node_modules
+        // and another nested under @astrojs/markdown-remark → shiki).
+        // Official transformers
+        // @ts-ignore this happens due to multiple versions of shiki types
+        transformerNotationDiff(),
+        // @ts-ignore this happens due to multiple versions of shiki types
+        transformerNotationHighlight(),
+        // @ts-ignore this happens due to multiple versions of shiki types
+        transformerRemoveNotationEscape(),
+        // Custom transformers
+        // @ts-ignore this happens due to multiple versions of shiki types
+        updateStyle(),
+        // @ts-ignore this happens due to multiple versions of shiki types
+        addTitle(),
+        // @ts-ignore this happens due to multiple versions of shiki types
+        addLanguage(),
+        // @ts-ignore this happens due to multiple versions of shiki types
+        addCopyButton(2000), // timeout in ms
+        // @ts-ignore this happens due to multiple versions of shiki types
+        addCollapse(15) // max lines that needs to collapse
+      ]
+    }
+  },
+
+  // [Integrations]
+  integrations: [
+    // astro-pure will automatically add sitemap, mdx & unocss
+    // sitemap(),
+    // mdx(),
+    {
+      ...pure,
+      hooks: {
+        ...pure.hooks,
+        // Use the locked Pagefind dependency and fail the build if indexing fails.
+        'astro:build:done': async ({ dir, logger }) => {
+          if (!config.integ.pagefind) return
+          try {
+            const { index, errors } = await createIndex()
+            if (!index || errors.length) throw new Error(errors.join('\n') || 'Pagefind could not create an index')
+            const added = await index.addDirectory({ path: fileURLToPath(dir) })
+            if (added.errors.length) throw new Error(added.errors.join('\n'))
+            const written = await index.writeFiles({ outputPath: fileURLToPath(new URL('pagefind/', dir)) })
+            if (written.errors.length) throw new Error(written.errors.join('\n'))
+            logger.info(`Pagefind indexed ${added.page_count} pages`)
+          } finally {
+            await close()
+          }
+        }
+      }
+    }
+  ],
+
+  // [Experimental]
+  experimental: {
+    // Allow compatible editors to support intellisense features for content collection entries
+    // https://docs.astro.build/en/reference/experimental-flags/content-intellisense/
+    contentIntellisense: true,
+    // Enable SVGO optimization for SVG assets
+    // https://docs.astro.build/en/reference/experimental-flags/svg-optimization/
+    svgOptimizer: svgoOptimizer(),
+    // Enables pre-rendering your prefetched pages on the client in supported browsers.
+    // https://docs.astro.build/en/reference/experimental-flags/client-prerender/
+    clientPrerender: true,
+    // https://docs.astro.build/en/reference/experimental-flags/queued-rendering/
+    queuedRendering: {
+      enabled: true
+    }
+  }
+})

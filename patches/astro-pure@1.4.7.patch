@@ -1,0 +1,57 @@
+diff --git a/components/pages/Hero.astro b/components/pages/Hero.astro
+index 30f7b25b28d231af039dca6ed12a475f7c164003..4840ad9752ccb89fad98ff287825f90f81421cc7 100644
+--- a/components/pages/Hero.astro
++++ b/components/pages/Hero.astro
+@@ -68,11 +68,11 @@ const dateTimeOptions: Intl.DateTimeFormatOptions = {
+     {/* Times read */}
+     <div class='flex items-center gap-1'>
+       <Icon name='time' class='size-5' />
+-      {remarkPluginFrontmatter.minutesRead}
++      {remarkPluginFrontmatter.minutesRead === '0 min' ? '1 min' : remarkPluginFrontmatter.minutesRead}
+     </div>
+     {
+       // Language
+-      language && (
++      language && language.toLowerCase() !== 'zh-cn' && (
+         <span class='flex items-center gap-1'>
+           <Icon name='earth' class='size-5' />
+           {language}
+diff --git a/components/pages/PostPreview.astro b/components/pages/PostPreview.astro
+index 777883fbc004e5832be3c19e99d09d7c6d656941..dbadb0542952c279d5a1d4a5c81113856960e13c 100644
+--- a/components/pages/PostPreview.astro
++++ b/components/pages/PostPreview.astro
+@@ -26,7 +26,7 @@ const postDate = data.updatedDate ?? data.publishDate
+ >
+   <a
+     class={cn(
+-      'block w-full relative group rounded-2xl border bg-background transition-colors ease-in-out px-5 py-2.5 hover:bg-muted hover:text-primary',
++      'block w-full relative group rounded-2xl border bg-card transition-colors ease-in-out px-5 py-2.5 hover:bg-muted hover:text-primary',
+       detailed && 'max-sm:px-4 sm:py-5',
+       detailed && data.heroImage && 'max-md:pt-24'
+     )}
+@@ -93,10 +93,10 @@ const postDate = data.updatedDate ?? data.publishDate
+               {/* reading time */}
+               <span class='flex items-center gap-1'>
+                 <Icon name='time' class='size-4' />
+-                {remarkPluginFrontmatter.minutesRead}
++                {remarkPluginFrontmatter.minutesRead === '0 min' ? '1 min' : remarkPluginFrontmatter.minutesRead}
+               </span>
+               {/* language */}
+-              {data.language && (
++              {data.language && data.language.toLowerCase() !== 'zh-cn' && (
+                 <span class='flex items-center gap-1'>
+                   <Icon name='earth' class='size-4' />
+                   {data.language}
+diff --git a/plugins/remark-plugins.ts b/plugins/remark-plugins.ts
+index cfd8f2e58f1669964a5405a0c7ec3c32212486eb..a6d9cce42499644c367e83dd4c46b82128f4b23f 100644
+--- a/plugins/remark-plugins.ts
++++ b/plugins/remark-plugins.ts
+@@ -22,7 +22,7 @@ export const remarkReadingTime: Plugin<[], Root> =
+     // readingTime.text will give us minutes read as a friendly string,
+     // i.e. "3 min"
+     if (data.astro?.frontmatter) {
+-      data.astro.frontmatter.minutesRead = readingTime.text
++      data.astro.frontmatter.minutesRead = readingTime.words === 0 ? '1 min' : readingTime.text
+       data.astro.frontmatter.words = readingTime.words
+     }
+   }

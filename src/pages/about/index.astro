@@ -1,0 +1,238 @@
+---
+import { Icon } from 'astro-pure/user'
+import PageLayout from '@/layouts/CommonPage.astro'
+import { artists } from '../../data/music'
+import RecordCard from '@/components/about/RecordCard.astro'
+import wechatCode from '@/assets/wechat-contact.jpg'
+
+const interests = ['MLLM', 'Agent', 'World Model', 'Agentic RL']
+const stack = [
+  {
+    "name": "AI & Frameworks",
+    "tools": [
+      [
+        "Python",
+        "Language",
+        "https://www.python.org/",
+        "python"
+      ],
+      [
+        "PyTorch",
+        "Deep Learning",
+        "https://pytorch.org/",
+        "pytorch"
+      ],
+      [
+        "Hugging Face",
+        "Models & Datasets",
+        "https://huggingface.co/",
+        "huggingface"
+      ],
+      [
+        "vLLM",
+        "Model Serving",
+        "https://vllm.ai/",
+        "vllm"
+      ],
+      [
+        "Docker",
+        "Containers",
+        "https://www.docker.com/",
+        "docker"
+      ],
+      [
+        "Ubuntu",
+        "Linux",
+        "https://ubuntu.com/",
+        "ubuntu"
+      ]
+    ]
+  },
+  {
+    "name": "Dev & Academic",
+    "tools": [
+      [
+        "VS Code",
+        "Editor",
+        "https://code.visualstudio.com/",
+        "vscode"
+      ],
+      [
+        "GitHub",
+        "Code & Hosting",
+        "https://github.com/",
+        "github"
+      ],
+      [
+        "Obsidian",
+        "Notes",
+        "https://obsidian.md/",
+        "obsidian"
+      ],
+      [
+        "Zotero",
+        "References",
+        "https://www.zotero.org/",
+        "zotero"
+      ],
+      [
+        "LaTeX",
+        "Typesetting",
+        "https://www.latex-project.org/",
+        "latex"
+      ],
+      [
+        "ChatGPT",
+        "AI Assistant",
+        "https://chatgpt.com/",
+        "chatgpt"
+      ]
+    ]
+  }
+]
+const initialStoreLink = new URL(artists[0].tracks[0].appleMusic)
+initialStoreLink.searchParams.set('app', 'itunes')
+const contacts = [
+  { label: 'GitHub', description: '@jinin25', icon: 'github', href: 'https://github.com/jinin25' },
+  { label: 'Email', description: 'wjinin25@gmail.com', icon: 'email', href: 'mailto:wjinin25@gmail.com' }
+] as const
+---
+<PageLayout title='About'>
+  <div class='about-sections'>
+    <section aria-labelledby='intro'>
+      <h2 id='intro'>Intro</h2>
+      <p>Hi！我是Jin。现在在西安交通大学读大三。</p>
+      <p>我的研究兴趣集中在多模态推理，Agent以及相关后训练，在Game上做过一些工作，最近对WM很感兴趣，在不断学习中....</p>
+      <p>欢迎来到这里，Feel free to contact me~</p>
+    </section>
+    <section aria-labelledby='research-interests'>
+      <h2 id='research-interests'>Research Interests</h2>
+      <ul class='about-chips'>
+        {interests.map((interest) => <li class='border bg-card rounded-full'>{interest}</li>)}
+      </ul>
+    </section>
+    <section aria-labelledby='stack'>
+      <h2 id='stack'>Stack</h2>
+      {stack.map(({ name, tools }) => (
+        <div class='stack-group'>
+          <h3>{name}</h3>
+          <ul class='about-stack'>
+            {tools.map(([label, description, href, logo]) => (
+              <li><a class='about-tool border bg-card rounded-xl' {href} target='_blank' rel='noopener noreferrer'>
+                <span class:list={['stack-logo', 'brand-' + logo]}><img src={'/icons/stack/' + logo + '.svg'} alt='' width='27' height='27' loading='lazy' /></span>
+                <span>{label}<small>{description}</small></span>
+              </a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+    <section aria-labelledby='off-duty'>
+      <h2 id='off-duty'>Off-duty</h2>
+      <RecordCard />
+    </section>
+    <section aria-labelledby='find-me'>
+      <h2 id='find-me'>Find Me</h2>
+      <div class='about-contacts'>
+        {contacts.map(({ label, description, icon, href }) => (
+          <a class='about-tool border bg-card rounded-xl' {href}>
+            <span class='stack-logo' aria-hidden='true'><Icon name={icon} class='size-5' /></span>
+            <span>{label}<small>{description}</small></span>
+          </a>
+        ))}
+        <button class='about-tool border bg-card rounded-xl' type='button' id='wechat-trigger' aria-haspopup='dialog' aria-controls='wechat-dialog'>
+          <span class='stack-logo'><img src='/icons/wechat.svg' alt='' width='27' height='27' /></span>
+          <span>WeChat<small>Scan QR code</small></span>
+        </button>
+      </div>
+      <dialog id='wechat-dialog' class='wechat-dialog' aria-labelledby='wechat-title'>
+        <div class='wechat-panel'>
+          <div class='wechat-header'>
+            <h3 id='wechat-title'>WeChat</h3>
+            <form method='dialog'>
+              <button class='wechat-close' type='submit' aria-label='关闭微信二维码' autofocus>×</button>
+            </form>
+          </div>
+          <img class='wechat-code' src={wechatCode.src} width={wechatCode.width} height={wechatCode.height} alt='用微信扫描二维码添加 Jin 为好友' loading='lazy' />
+        </div>
+      </dialog>
+    </section>
+    <div class='music-credit' aria-label='音乐来源'>
+      <small>Song previews and artwork provided courtesy of iTunes.</small>
+      <a data-orbital-credit href={initialStoreLink.href} target='_blank' rel='noopener noreferrer'>
+        <img src='/icons/itunes-store.svg' height='30' alt='Get it on iTunes Store' />
+      </a>
+    </div>
+  </div>
+</PageLayout>
+
+<script>
+  const trigger = document.querySelector<HTMLButtonElement>('#wechat-trigger')
+  const dialog = document.querySelector<HTMLDialogElement>('#wechat-dialog')
+
+  if (trigger && dialog) {
+    trigger.addEventListener('click', () => dialog.showModal())
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close()
+    })
+  }
+</script>
+
+<style>
+  .about-sections { display: grid; gap: 1.55rem; }
+  .about-sections section + section { border-top: 1px solid hsl(var(--border)); padding-top: 1rem; }
+  .about-sections h2 { margin: 0 0 .55rem; scroll-margin-top: 6rem; font-size: 1.13rem; font-weight: 600; }
+  .about-sections p { margin: .35rem 0; }
+  .about-stack, .about-contacts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.7rem; padding:0; margin:0; list-style:none; }
+  .about-stack li { padding:0; margin:0; }
+  .about-tool { display:flex; min-height:3.3rem; align-items:center; gap:.65rem; padding:.75rem .85rem; text-decoration:none; font-weight:500; transition:border-color .2s,background .2s; }
+  .about-tool svg { color:hsl(var(--muted-foreground)); flex:none; }
+  .about-tool small { display:block; margin-top:.12em; color:hsl(var(--muted-foreground)); font-size:.73rem; font-weight:400; }
+  .about-chips { display:flex; flex-wrap:wrap; gap:.4rem; padding:0; margin:0; list-style:none; }
+  .about-chips li { padding:.2rem .65rem; margin:0; font-size:.8rem; }
+  .stack-group + .stack-group { margin-top:.9rem; }
+  .stack-group h3 { color:hsl(var(--muted-foreground)); margin:0 0 .45rem; font-size:.86rem; font-weight:550; }
+  .stack-logo { flex:none; display:grid; place-items:center; width:32px; height:32px; border-radius:6px; }
+  .stack-logo img { display:block; margin:0; width:27px; height:27px; object-fit:contain; }
+  :global(.dark) .brand-github, :global(.dark) .brand-latex { background:#e7e3dc; }
+  .brand-chatgpt img { color-scheme:light; }
+  :global(.dark) .brand-chatgpt img { color-scheme:dark; }
+  .music-credit { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem; padding-top:.8rem; border-top:1px solid hsl(var(--border)); color:hsl(var(--muted-foreground)); font-size:.75rem; }
+  .music-credit img { display:block; margin:0; height:30px; width:auto; }
+  .about-tool:hover { background:hsl(var(--muted)); border-color:hsl(var(--primary)/.55); }
+  .about-contacts .about-tool { color:inherit; text-align:start; }
+  .about-contacts small { white-space:nowrap; }
+  #wechat-trigger { cursor:pointer; }
+  .wechat-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(21rem, calc(100% - 2rem));
+    max-height: calc(100% - 2rem);
+    padding: 0;
+    background: hsl(var(--card));
+    color: hsl(var(--foreground));
+    border: 1px solid hsl(var(--border));
+    border-radius: 1rem;
+    box-shadow: 0 16px 60px rgb(0 0 0 / .22);
+  }
+  .wechat-dialog[open] { animation:wechat-in .25s cubic-bezier(.2,.8,.35,1.13) both; }
+  .wechat-dialog::backdrop { background:rgb(20 23 29 / .36); backdrop-filter:blur(3px); animation:wechat-fade .2s ease-out both; }
+  .wechat-panel { padding: .85rem 1rem 1rem; }
+  .wechat-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.6rem; }
+  .wechat-header h3 { padding:0; margin:0; font-size:1rem; font-weight:600; }
+  .wechat-close { width:2rem; height:2rem; border-radius:50%; cursor:pointer; font-size:1.25rem; }
+  .wechat-close:hover { background:hsl(var(--muted)); }
+  .wechat-code { display:block; width:auto; height:auto; max-width:100%; max-height:62svh; margin:0 auto; border-radius:.55rem; }
+  @keyframes wechat-in { from { opacity:0; transform:translateY(8px) scale(.97); } to { opacity:1; transform:none; } }
+  @keyframes wechat-fade { from { opacity:0; } to { opacity:1; } }
+  @media(prefers-reduced-motion:reduce) {
+    .wechat-dialog[open], .wechat-dialog::backdrop { animation:none; }
+  }
+  @media(max-width:600px) {
+    .about-stack { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; }
+    .about-contacts { gap:.38rem; }
+    .about-contacts .about-tool { padding:.55rem .15rem; gap:.2rem; flex-direction:column; justify-content:center; text-align:center; }
+    .about-contacts small { font-size:clamp(.54rem, 2.75vw, .73rem); }
+  }
+</style>
